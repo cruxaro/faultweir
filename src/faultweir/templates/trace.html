@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Trace {{ trace[:8] }}{% endblock %}
+{% block content %}
+<a href="/scans/{{ ref }}" class="back">← Captured windows</a>
+<h1>Trace inspection</h1>
+<p class="mono break">{{ trace }}</p>
+{% if rows %}<div class="scroll"><table><thead><tr><th scope="col">Observed time</th><th scope="col">Service</th><th scope="col">Record</th><th scope="col">Span / parent</th><th scope="col">Details</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td>{{ row.at|clock }}</td><td>{{ row.service }}</td><th scope="row">{{ row.name }}</th><td class="mono">{{ row.body.get("span") or "—" }} / {{ row.body.get("parent") or "—" }}</td><td>{% if row.kind == "span" %}{{ "%.2f"|format(row.body.duration_ns / 1000000) }} ms{% else %}{{ row.body.get("message", "") }}{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p>No evidence for this trace in the capture.</p>{% endif %}
+{% endblock %}

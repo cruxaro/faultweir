@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="heading"><div><p class="caption">Reliability operations</p><h1>Incident desk</h1></div>
+{% if g.role == "investigator" %}<form method="post" action="/capture"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Capture window</button></form>{% endif %}
+</div>
+{% if scans %}
+<div class="scroll"><table><thead><tr><th scope="col">Evidence window start</th><th scope="col">Observed events</th><th scope="col">Incident windows</th><th scope="col">Receipt cutoff</th></tr></thead>
+<tbody>{% for row in scans %}<tr><th scope="row"><a href="/scans/{{ row.id }}">{{ row.start|clock }}</a><small>{{ row.id[:10] }}</small></th><td>{{ row.document.observations }}</td><td>{{ row.document.incidents|length }}</td><td>{{ row.cutoff }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="notice">No incident scans. Send OTLP telemetry to the collector and capture an evidence window.</p>{% endif %}
+{% endblock %}

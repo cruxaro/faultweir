@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ data.evidence.service }} investigation{% endblock %}
+{% block content %}
+{% set incident = data.evidence %}
+<a class="back" href="/scans/{{ ref }}">← Captured windows</a>
+<div class="heading"><div><p class="caption">{{ incident.service }}</p><h1>{{ incident.route }}</h1></div><a class="button subtle" href="/scans/{{ ref }}/incidents/{{ incident.id }}/export">Export report</a></div>
+<dl class="stats"><div><dt>Failed requests</dt><dd>{{ incident.failed }} / {{ incident.observed }}</dd></div><div><dt>P95 latency</dt><dd>{{ incident.p95_ms }} ms</dd></div><div><dt>Linked evidence</dt><dd>{{ incident.timeline|length }}</dd></div></dl>
+<div class="columns">
+<section>
+<h2>Evidence timeline</h2>
+{% if incident.correlations %}<p class="notice">Concurrent change activity. Timing alone leaves causality unresolved.</p>{% endif %}
+<ol class="events">
+{% for row in incident.timeline %}
+<li id="e-{{ row.id }}"><small class="mono">{{ row.at|clock }}</small>
+<strong>{{ row.kind|capitalize }} · {{ row.service }}</strong>
+{% if row.trace %}<a href="/scans/{{ ref }}/traces/{{ row.trace }}">Trace {{ row.trace[:8] }}</a>{% endif %}
+<p>{{ row.name }} {% if row.kind in ("log","deploy") %}{{ row.body.message }}{% endif %}{% if row.kind == "metric" %}{{ row.body.get("value", row.body.get("count")) }} {{ row.body.unit }}{% endif %}</p></li>
+{% endfor %}
+</ol>
+</section>
+<aside>
+<h2>Hypotheses</h2>
+{% if incident.hypotheses %}
+{% for item in incident.hypotheses %}<article class="hypothesis">
+<p class="caption">{{ item.classification }}</p><h3>{{ item.title }}</h3>
+<p>{{ data.runbooks[item.runbook].proposal }}</p>
+<ul>{% for ev in item.evidence %}<li><a href="#e-{{ ev }}">Observation {{ ev[:8] }}</a></li>{% endfor %}</ul>
+</article>{% endfor %}
+{% else %}<p>No matching cause evidence. Use general triage.</p>{% endif %}
+<h2>Advisory decisions</h2>
+{% for row in data.proposals %}
+<article class="hypothesis"><h3>{{ data.runbooks[row.runbook].title }}</h3><p>{{ row.notes }}</p>
+<p class="caption">{{ (row.decision or "pending review")|upper }}</p>
+{% if row.rationale %}<p>{{ row.rationale }}</p>{% endif %}
+{% if g.role == "reviewer" and not row.decision %}
+<form action="/scans/{{ ref }}/incidents/{{ incident.id }}/review" method="post" class="stack">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="proposal" value="{{ row.id }}">
+<label>Decision<select name="decision"><option value="approve">Approve advisory action</option><option value="reject">Reject</option></select></label>
+<label>Rationale<textarea name="rationale" rows="3" required minlength="4" maxlength="1000"></textarea></label><button>Record decision</button>
+</form>{% endif %}
+</article>
+{% endfor %}
+{% if g.role == "investigator" %}
+<form action="/scans/{{ ref }}/incidents/{{ incident.id }}/proposal" method="post" class="stack">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Runbook<select name="runbook">{% for key,item in data.runbooks|dictsort %}<option value="{{ key }}">{{ item.title }}</option>{% endfor %}</select></label>
+<label>Action proposal<textarea name="notes" rows="3" required minlength="4" maxlength="1000"></textarea></label><button>Submit proposal</button>
+</form>{% elif not data.proposals %}<p>No proposal submitted.</p>{% endif %}
+<h2>Post-incident review</h2>
+{% for item in data.notes %}<article class="hypothesis"><p><strong>Impact</strong> {{ item.impact }}</p><p><strong>Follow-up</strong> {{ item.followup }}</p></article>{% endfor %}
+{% if g.role == "investigator" %}
+<form method="post" action="/scans/{{ ref }}/incidents/{{ incident.id }}/report" class="stack">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Impact<textarea name="impact" required minlength="4" maxlength="2000"></textarea></label>
+<label>Follow-up<textarea name="followup" required minlength="4" maxlength="2000"></textarea></label>
+<button>Save review notes</button></form>
+{% elif not data.notes %}<p>No post-incident notes recorded.</p>{% endif %}
+</aside>
+</div>
+{% endblock %}

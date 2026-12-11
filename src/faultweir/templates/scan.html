@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Scan {{ item.id[:10] }}{% endblock %}
+{% block content %}
+<a class="back" href="/">← Incident desk</a>
+<div class="heading"><div><p class="caption">Captured evidence · {{ item.id[:10] }}</p><h1>Incident windows</h1><p>{{ item.start|clock }} to {{ item.stop|clock }}</p></div>
+<form action="/scans/{{ item.id }}/replay" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="subtle">Replay capture</button></form>
+</div>
+{% if item.document.incidents %}
+<div class="scroll"><table><thead><tr><th scope="col">Service and route</th><th scope="col">Symptoms</th><th scope="col">Errors</th><th scope="col">P95</th><th scope="col">First symptom</th></tr></thead>
+<tbody>{% for row in item.document.incidents %}<tr><th scope="row"><a href="/scans/{{ item.id }}/incidents/{{ row.id }}">{{ row.service }} {{ row.route }}</a></th><td class="danger">{% if row.error_alarm %}Errors {% endif %}{% if row.latency_alarm %}Latency{% endif %}</td><td>{{ row.failed }} / {{ row.observed }}</td><td>{{ row.p95_ms }} ms</td><td>{{ row.first_symptom|clock }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="notice">No symptoms exceeded the thresholds for this window.</p>{% endif %}
+<h2>Observed dependency edges</h2>
+{% if item.document.edges %}<ul class="edges">{% for edge in item.document.edges %}<li><strong>{{ edge.from }}</strong> → <strong>{{ edge.to }}</strong> <small>{{ edge.spans }} linked spans</small></li>{% endfor %}</ul>
+{% else %}<p>No cross-service parent links in this window.</p>{% endif %}
+{% endblock %}
