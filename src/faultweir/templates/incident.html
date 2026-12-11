@@ -14,7 +14,7 @@
 <li id="e-{{ row.id }}"><small class="mono">{{ row.at|clock }}</small>
 <strong>{{ row.kind|capitalize }} · {{ row.service }}</strong>
 {% if row.trace %}<a href="/scans/{{ ref }}/traces/{{ row.trace }}">Trace {{ row.trace[:8] }}</a>{% endif %}
-<p>{{ row.name }} {% if row.kind in ("log","deploy") %}{{ row.body.message }}{% endif %}{% if row.kind == "metric" %}{{ row.body.get("value", row.body.get("count")) }} {{ row.body.unit }}{% endif %}</p></li>
+<p>{{ row.name }} {% if row.kind in ("log","deploy") %}{{ row.body.message }}{% endif %}{% if row.kind == "metric" %}{% if row.body.type == "histogram" %}{{ row.body.count }} samples · {{ row.body.unit }} distribution{% else %}{{ row.body.value }} {{ row.body.unit }}{% endif %}{% endif %}{% if row.kind == "span" and row.body.error %} <span class="danger">Failed</span>{% endif %}</p></li>
 {% endfor %}
 </ol>
 </section>

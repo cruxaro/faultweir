@@ -107,7 +107,12 @@ def analyze(events, policy):
             for row in events
             if row["kind"] == "metric"
             and row["service"] in impacted_services
-            and bucket * width <= row["at"] < (bucket + 1) * width
+            and (
+                bucket * width <= row["at"] < (bucket + 1) * width
+                or row["body"].get("temporality") == 1
+                and 0 < row["body"].get("start", 0) <= sample[-1]["at"]
+                and row["at"] >= started
+            )
             and row["body"]["attrs"].get("http.route", route) == route
         ]
         codes = defaultdict(list)
