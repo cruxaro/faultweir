@@ -144,3 +144,9 @@ def test_native_service_failures_and_review(workspace):
     assert report["proposals"][0]["decision"] == "approve"
     assert report["notes"][0]["followup"] == "Review writer latency"
     assert json.dumps(report)
+
+
+def test_session_key_must_be_separate_from_role_credentials(workspace):
+    credentials = {"collector": "C" * 32, "investigator": "I" * 32, "reviewer": "R" * 32}
+    with pytest.raises(InputError, match="session key must differ"):
+        app_for(workspace, credentials, credentials["collector"])

@@ -24,6 +24,8 @@ from .otlp import MAX_BODY, InputError, canonical, parse
 def app_for(store, credentials, key):
     if len(set(credentials.values())) != 3:
         raise InputError("use three independent workspace credentials")
+    if key in credentials.values():
+        raise InputError("session key must differ from every workspace credential")
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=key,

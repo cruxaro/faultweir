@@ -10,7 +10,7 @@ uv pip install --no-deps faultweir-0.1.0rc1-py3-none-any.whl
 source .venv/bin/activate
 ```
 
-Create a database with `faultweir --db PATH init` and serve with the three independent credentials and session key from the README. Give collector credentials only to the exporter, investigation credentials to an analyst and review credentials to a separate reviewer. Restart with a fresh session key when rotating web credentials. Each service remains bound to IPv4 loopback.
+Create a database with `faultweir --db PATH init` and serve with the three independent credentials and session key from the README. Give collector credentials only to the exporter, investigation credentials to an analyst and review credentials to a separate reviewer. Generate the session key separately from each role credential. Restart with a fresh session key when rotating web credentials. Each service remains bound to IPv4 loopback.
 
 ## Connect telemetry
 
