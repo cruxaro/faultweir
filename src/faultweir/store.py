@@ -120,9 +120,13 @@ class Store:
             raise InputError("shrink the time range to at most 5000 observations")
         doc = analyze(raw, policy)
         doc["observations"] = len(raw)
-        if replay:
-            return {"matches": canonical(doc) == item["document"], "scan": replay, "document": doc}
         ref = digest([start, stop, cutoff, asdict(policy), doc])[:28]
+        if replay:
+            return {
+                "matches": ref == replay and canonical(doc) == item["document"],
+                "scan": replay,
+                "document": doc,
+            }
         with self.connect(write=True) as cx:
             cx.execute(
                 "INSERT OR IGNORE INTO scan VALUES (?,?,?,?,?,?,?)",

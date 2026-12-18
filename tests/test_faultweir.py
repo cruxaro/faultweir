@@ -150,3 +150,17 @@ def test_session_key_must_be_separate_from_role_credentials(workspace):
     credentials = {"collector": "C" * 32, "investigator": "I" * 32, "reviewer": "R" * 32}
     with pytest.raises(InputError, match="session key must differ"):
         app_for(workspace, credentials, credentials["collector"])
+
+
+def test_replay_detects_a_changed_boundary_with_the_same_observations(workspace):
+    item = parse("traces", request().SerializeToString())[0]
+    workspace.ingest([item])
+    start = item["at"] - NS_PER_SEC
+    scan = workspace.capture(start, item["at"] + NS_PER_SEC, Policy())
+    ref = scan["scan"]
+    assert workspace.capture(None, None, None, replay=ref)["matches"]
+    with workspace.connect(write=True) as cx:
+        cx.execute("UPDATE scan SET start=start+1 WHERE id=?", (ref,))
+    replay = workspace.capture(None, None, None, replay=ref)
+    assert replay["document"] == scan["document"]
+    assert not replay["matches"]

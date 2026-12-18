@@ -24,6 +24,6 @@ Use Capture window for the latest observed two hours, or specify nanosecond UTC 
 
 Attach proposals to relevant runbooks and record impact and follow-up notes. The incident report exports facts, correlations, hypotheses, reviewer decisions and operator notes as JSON.
 
-To back up a stopped workspace, preserve the database and companion WAL files together. Use SQLite backup for a live workspace. Validate restoration using replay. Archive historical workspaces under local retention policy before disk or query limits are reached. Record credentials outside the export.
+To back up a stopped workspace, preserve the database and companion WAL files together. Use SQLite backup for a live workspace. Validate restoration using replay. A match requires both the original analysis document and the scan ID derived from its time window, observation cutoff, policy and analysis. Retain scan IDs separately so you can compare them after a restore. Archive historical workspaces under local retention policy before disk or query limits are reached. Record credentials outside the export.
 
 Detection uses span data and fixed UTC buckets. Sparse traffic, incomplete spans, version overlaps and timestamps near bucket boundaries can affect detection. Aggregated metric intervals provide context. Hosted or cross-platform coverage remains to be checked. The product makes no control-plane changes.
